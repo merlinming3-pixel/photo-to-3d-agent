@@ -1,8 +1,8 @@
 """场景工具箱（在带 bpy 的 Python 里 import）。单位米，z 向上，正面朝 -y。
 做法来自联合车站项目：先按实测尺寸搭白模 → 扫描材质按真实尺寸铺 → 太阳按日期时刻算 → 再加细节。"""
-import bpy,json,math,os,sys,numpy as np
+import bpy,json,math,os,sys,time,numpy as np
 from mathutils import Matrix,Vector
-sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); from sun import sun,direction
+sys.path.insert(0,os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); from sun import sun,direction; from clock import log
 ASSETS=os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))),'assets')
 def reset():
     bpy.ops.wm.read_factory_settings(use_empty=True); s=bpy.context.scene; s.render.engine='CYCLES'; s.cycles.use_denoising=True; s.cycles.max_bounces=5; s.cycles.sample_clamp_indirect=6; s.view_settings.view_transform='AgX'; gpu(s); return s
@@ -14,7 +14,15 @@ def gpu(s):
         for d in p.devices: d.use=True
         if any(d.type=='METAL' for d in p.devices): s.cycles.device='GPU'
     except Exception as e: print('显卡没用上，改用处理器：',e)
-def link(o): bpy.context.scene.collection.objects.link(o); return o
+COL=None      # 分工时，新东西都放进自己那一块的集合
+def link(o): (COL or bpy.context.scene.collection).objects.link(o); return o
+def part(name,base):
+    """分工：打开共用的底稿（相机、大体块、光），之后建的东西都放进名为 name 的集合。只加自己的，不改底稿里的。
+    做完 save('work/parts/name/name.blend')，由 merge.py 合并"""
+    global COL
+    bpy.ops.wm.open_mainfile(filepath=os.path.abspath(base))
+    if name in bpy.data.collections: raise ValueError(f'底稿里已经有“{name}”这个集合，换个名字')
+    COL=bpy.data.collections.new(name); bpy.context.scene.collection.children.link(COL); gpu(bpy.context.scene); return COL
 def srgb(r,g,b): return tuple(((c/255+.055)/1.055)**2.4 if c>10 else c/3294 for c in (r,g,b))+(1,)
 def clay(name='白模',c=(170,165,158),rough=.8):
     m=bpy.data.materials.new(name); m.use_nodes=True; p=m.node_tree.nodes['Principled BSDF']; p.inputs['Base Color'].default_value=srgb(*c); p.inputs['Roughness'].default_value=rough; p.inputs['Specular IOR Level'].default_value=.25; return m
@@ -64,7 +72,10 @@ def camera(loc=None,target=None,lens=35,from_json=None,size=(1920,1080)):
     else: o.location=loc; o.rotation_euler=(Vector(target)-Vector(loc)).to_track_quat('-Z','Y').to_euler(); c.lens=lens
     return o
 def shoot(path,scale=100,samples=32):
-    s=bpy.context.scene; s.render.resolution_percentage=scale; s.cycles.samples=samples; s.render.filepath=os.path.abspath(path); bpy.ops.render.render(write_still=True)
+    s=bpy.context.scene; s.render.resolution_percentage=scale; s.cycles.samples=samples; s.render.filepath=os.path.abspath(path); t=time.time(); bpy.ops.render.render(write_still=True); log(path,time.time()-t)
+def draft(path,long=800,samples=16):
+    """低清草稿：返工时用，长边 800 像素，比正式草图快好几倍。看比例、位置、颜色够用；看材质细节要出高清"""
+    r=bpy.context.scene.render; shoot(path,max(1,min(100,round(100*long/max(r.resolution_x,r.resolution_y)))),samples)
 def mask(path,ground=()):
     """主体轮廓遮罩（白=主体，黑=其他），给 compare.py --mask-b 用。ground：地面、背景等不算主体但会遮挡的物体"""
     s=bpy.context.scene; im=s.render.image_settings; old=(s.render.film_transparent,im.color_mode,s.cycles.samples,s.cycles.use_denoising,s.render.resolution_percentage)

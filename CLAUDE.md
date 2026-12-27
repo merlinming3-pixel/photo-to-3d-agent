@@ -10,7 +10,8 @@
 4. **人没回复也继续。** 过关就直接做下一步，不停下来问“要不要继续”。人随时可以插话，用 `p3d.py feedback` 记下来，必要时退回那一步。
 5. **能量的就别只看。** 轮廓误差、关节角度、手心朝向、帧率、逐帧突变都用脚本查，再看图。
 6. **人提过的意见，每次评审逐条核对。**
-7. **不成熟的线要说明。** `unseen`（照片外的部分）和 `motion`（动作）是实验状态，交付时写清不足，不当成品交。
+7. **能同时做的就同时做。** 互不重叠的几块用 `p3d.py split` 分给几个子智能体，做法见总导演的“分工并行”。返工先出低清草稿。
+8. **不成熟的线要说明。** `unseen`（照片外的部分）和 `motion`（动作）是实验状态，交付时写清不足，不当成品交。
 
 ## 只有这几种情况停下来问人
 
@@ -32,6 +33,9 @@ python3 scripts/check_env.py                      # 这台电脑能跑什么
 python3 scripts/p3d.py status                     # 进度和下一步
 python3 scripts/p3d.py begin                      # 开始这一步
 python3 scripts/p3d.py score 8 --by critic --file 成果.png --must "..."
+python3 scripts/p3d.py split 主楼 植物               # 分工，返工时只写要重做的
+python3 scripts/views.py 场景.blend --out 多角度.png  # 看主照片看不到的角度
+python3 scripts/p3d.py time                       # 时间花在哪
 python3 scripts/p3d.py feedback "人的原话" --step P1
 ```
 

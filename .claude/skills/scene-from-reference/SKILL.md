@@ -16,6 +16,19 @@ description: 按照片和实测资料搭建筑、街道、室内和自然环境�
 
 过关：主要轮廓对得上，没有比例不对的体块。
 
+5. 出多角度图：`scripts/views.py 场景.blend --out 多角度.png --clay`。室内加 `--inside`；周围东西多时用 `--focus` 指定主体。
+
+块多时先做底稿再分工，写法：
+
+```python
+from kit import *
+part('植物','work/base.blend')      # 打开底稿，之后建的都进“植物”
+box(...)
+draft('work/parts/植物/草稿.png'); save('work/parts/植物/植物.blend')
+```
+
+合并：`python3 scripts/scene/merge.py work/base.blend 主楼=... 植物=... --out work/合并.blend`
+
 ## S2 材质
 
 - 用扫描材质（`fetch_assets.py polyhaven 名字`），**按打印出来的真实尺寸铺**。砖、瓦、铺地的大小不对，一眼就假。
@@ -40,4 +53,4 @@ description: 按照片和实测资料搭建筑、街道、室内和自然环境�
 
 - 凭印象做尺寸。没有出处的尺寸要标“估计”，优先去查。
 - 光调好看了，但和当天太阳方向对不上。
-- 评审只看正面。至少给正面、斜侧、近景三张。
+- 只看主照片那个角度。侧面、背面的缝和穿模只有多角度图能看出来。

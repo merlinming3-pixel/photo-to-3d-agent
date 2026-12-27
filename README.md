@@ -24,7 +24,8 @@ cd photo-to-3d-agent
 python3.13 -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 python3 scripts/check_env.py          # 看还缺什么
-python3 tests/test_all.py             # 应显示“全部 10 项通过”
+python3 tests/test_all.py             # 应显示“全部 13 项通过”
+python3 tests/test_blender.py         # 真的用 Blender 试一遍分工、合并、多角度图
 ```
 
 每次都先 `source .venv/bin/activate`，再从同一个终端启动 `claude`，这样它用的才是装好 Blender 的 Python。
@@ -53,6 +54,7 @@ python3 examples/demo_walk.py         # 虚构人物走路，自动对照健康�
 - 只做到某一步：说“先做到白模”，它做完会停下给你看
 - 暂停：说“先停一下”
 - 看进度：`python3 scripts/p3d.py status`
+- 看每一步用了多久：`python3 scripts/p3d.py time`
 
 ### 已有的私人代码
 
@@ -71,7 +73,7 @@ python3 examples/demo_walk.py         # 虚构人物走路，自动对照健康�
 | `.claude/skills/` | 每条线的做法、打分标准、素材来源、记经验 |
 | `config/steps.json` | 步骤、过关线、最多重做几次 |
 | `config/providers.json` | 可选的生图、图生三维服务，默认关闭 |
-| `scripts/` | 关卡、对比、相机反推、太阳、渲染、检查、动作、布料 |
+| `scripts/` | 关卡、分工合并、多角度图、对比、相机反推、太阳、渲染、检查、动作、布料 |
 | `knowledge/经验.md` | 做得好的、不好的、踩过的坑 |
 | `projects/` | 你的项目，不进仓库 |
 

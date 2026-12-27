@@ -1,7 +1,8 @@
 """python3 tests/test_all.py   不需要 Blender，也不需要下载素材"""
 import json,os,subprocess,sys,tempfile,numpy as np
 R=os.path.dirname(os.path.dirname(os.path.abspath(__file__))); sys.path[:0]=[os.path.join(R,'scripts'),os.path.join(R,'scripts','motion')]; T=tempfile.mkdtemp(); E=dict(os.environ,P3D_PROJECTS=os.path.join(T,'p')); os.makedirs(E['P3D_PROJECTS'])
-def p3(*a,ok=True):
+def p3(*a,ok=True,views=True):
+    if views and a[0]=='score' and 'critic' in a: a=(*a[:2],'--views',img,*a[2:])
     r=subprocess.run([sys.executable,os.path.join(R,'scripts','p3d.py'),*map(str,a)],env=E,capture_output=True,text=True); assert (r.returncode==0)==ok,(a,r.stdout,r.stderr); return r.stdout
 def hook(): return subprocess.run([sys.executable,os.path.join(R,'scripts','keep_going.py')],input='{}',env=E,capture_output=True,text=True)
 def state(n): return json.load(open(os.path.join(E['P3D_PROJECTS'],n,'state.json'),encoding='utf-8'))
@@ -38,6 +39,28 @@ def test_anatomy():
     P['calf_l'][40,2]+=.12; b=pops(P); assert len(b)==1 and '40' in b[0],b
     Q=dict(hand_r=np.array([[-.4,.6,.2]]),middle_01_r=np.array([[-.4,.7,.2]]),index_01_r=np.array([[-.38,.69,.2]]),pinky_01_r=np.array([[-.44,.69,.2]])); assert palm_to(Q,'r',[-.4,.6,4],[0])[0]>.95,'举右手、拇指在头侧 = 手心朝前'
     Q['index_01_r'],Q['pinky_01_r']=Q['pinky_01_r'],Q['index_01_r']; assert palm_to(Q,'r',[-.4,.6,4],[0])[0]<-.95
+def to_s1(n):
+    p3('new',n,'--tracks','scene','--main',img)
+    for _ in range(2): p3('begin'); p3('score',9,'--by','human')
+    p3('begin')
+def test_feedback_kept():
+    """写错步骤要报错且不留下半条；退回重做后，不能再选回人否定过的旧版"""
+    to_s1('返工'); p3('score',9,'--by','critic','--file',img); r=subprocess.run([sys.executable,os.path.join(R,'scripts','p3d.py'),'feedback','窗户歪','--step','S9'],env=E,capture_output=True,text=True)
+    assert r.returncode and '记下意见' not in r.stdout and not state('返工')['feedback'],r.stdout
+    p3('feedback','比例不对','--step','S1')
+    for v in (5,6,5.5): p3('begin'); o=p3('score',v,'--by','critic','--file',img)
+    assert 'BEST' in o and '第 3 次' in o and '6 分' in o,o
+def test_views_draft():
+    to_s1('草稿'); p3('score',9,'--by','critic','--file',img,ok=False,views=False)
+    assert 'DRAFT' in p3('score',8,'--draft','--by','critic','--file',img); s=state('草稿'); x=s['steps'][s['at']]; assert x['id']=='S1' and x['status']=='doing' and x['attempts'][-1]['score'] is None,'草稿够分不算过关'
+    assert 'PASS' in p3('score',8,'--by','critic','--file',img); p3('begin'); assert 'RETRY' in p3('score',5,'--draft','--by','critic','--file',img)
+def test_parts():
+    to_s1('分工'); N=[f'块{i}' for i in range(8)]; p3('split',*N); p3('score',9,'--by','critic','--file',img,ok=False); p3('part','没有','start',ok=False); p3('part','块0','done','--file',img,ok=False)
+    run=lambda *a:[q.wait() for q in [subprocess.Popen([sys.executable,os.path.join(R,'scripts','p3d.py'),'part',n,*a],env=E,stdout=subprocess.DEVNULL) for n in N]]
+    assert not any(run('start')) and not any(run('done','--file',img)); P=state('分工')['steps'][2]['parts']; assert all(w['status']=='done' for w in P.values()),'同时写状态不能互相盖掉'
+    p3('brief'); assert 'RETRY' in p3('score',5,'--by','critic','--file',img); p3('begin'); assert '沿用' in p3('split','块1'); p3('score',9,'--by','critic','--file',img,ok=False); p3('part','块1','start'); p3('part','块1','done','--file',img)
+    assert 'PASS' in p3('score',8,'--by','critic','--file',img); o=p3('time'); assert '分工' in o and '合计' in o,o
+    p3('feedback','地面高了','--step','S1'); assert 'parts' in state('分工')['steps'][2]
 def test_until():
     p3('new','停','--tracks','scene','--until','S1'); o=p3('status'); assert 'S1' in o and 'S2' not in o
     for _ in range(3): p3('begin'); o=p3('score',9,'--by','human')
