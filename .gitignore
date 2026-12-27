@@ -1,0 +1,17 @@
+# 项目数据（可能含真人照片和模型）、下载的素材、密钥，都不进仓库
+projects/*
+!projects/.gitkeep
+assets/*
+!assets/.gitkeep
+private/
+.venv/
+.env
+.env.*
+PAUSE
+*.blend
+*.blend1
+*.pc2
+__pycache__/
+.DS_Store
+.claude/settings.local.json
+.claude/agent-memory-local/

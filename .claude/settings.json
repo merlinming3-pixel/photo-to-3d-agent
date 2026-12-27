@@ -1,0 +1,20 @@
+{
+  "agent": "director",
+  "permissions": {
+    "allow": [
+      "Bash(python3 scripts/p3d.py:*)",
+      "Bash(python3 scripts/check_env.py:*)",
+      "Bash(python3 scripts/compare.py:*)",
+      "Bash(python3 scripts/sheet.py:*)",
+      "Bash(python3 scripts/sun.py:*)",
+      "Bash(python3 scripts/match_camera.py:*)",
+      "Bash(python3 scripts/motion/bvh.py:*)",
+      "Bash(python3 tests/test_all.py)"
+    ]
+  },
+  "hooks": {
+    "Stop": [
+      { "hooks": [ { "type": "command", "command": "python3", "args": ["${CLAUDE_PROJECT_DIR}/scripts/keep_going.py"], "timeout": 10 } ] }
+    ]
+  }
+}

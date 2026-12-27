@@ -1,0 +1,4 @@
+numpy>=2.2,<3
+scipy
+opencv-python
+bpy==5.3.1   # 需要 Python 3.13

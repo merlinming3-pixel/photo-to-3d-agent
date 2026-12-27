@@ -1,0 +1,53 @@
+{
+  "说明": "每条线的步骤、过关线和标签。like=true 表示决定像不像的步骤。experimental=true 表示经验还不成熟，交付时必须写明不足。",
+  "max_attempts": 3,
+  "default_pass": 7,
+  "tracks": {
+    "scene": {
+      "title": "场景", "status": "成熟",
+      "steps": [
+        {"id": "R0", "name": "选主参考", "pass": 7, "agent": "scout"},
+        {"id": "R1", "name": "测量", "pass": 7, "agent": "scout"},
+        {"id": "S1", "name": "白模", "pass": 7, "agent": "scene-builder"},
+        {"id": "S2", "name": "材质", "pass": 7, "agent": "scene-builder"},
+        {"id": "S3", "name": "光线", "pass": 7, "agent": "scene-builder"},
+        {"id": "S4", "name": "细节", "pass": 7, "agent": "scene-builder"},
+        {"id": "S5", "name": "镜头和成片", "pass": 7, "agent": "scene-builder"},
+        {"id": "Z", "name": "交付检查", "pass": 7, "agent": "director"}
+      ]
+    },
+    "person": {
+      "title": "人物照片还原", "status": "成熟",
+      "steps": [
+        {"id": "R0", "name": "选主参考", "pass": 7, "agent": "scout"},
+        {"id": "R1", "name": "测量", "pass": 7, "agent": "scout"},
+        {"id": "P1", "name": "头骨和脸型白模", "pass": 8, "like": true, "agent": "person-builder"},
+        {"id": "P2", "name": "五官和表情", "pass": 8, "like": true, "agent": "person-builder"},
+        {"id": "P3", "name": "头发", "pass": 8, "like": true, "agent": "person-builder"},
+        {"id": "P4", "name": "颈肩和上身", "pass": 7, "agent": "person-builder"},
+        {"id": "P5", "name": "衣服和随身物", "pass": 7, "agent": "person-builder"},
+        {"id": "P6", "name": "皮肤和光", "pass": 8, "like": true, "agent": "person-builder"},
+        {"id": "P7", "name": "合成", "pass": 7, "agent": "person-builder"},
+        {"id": "Z", "name": "交付检查", "pass": 7, "agent": "director"}
+      ]
+    },
+    "unseen": {
+      "title": "补照片外的部分", "status": "实验",
+      "steps": [
+        {"id": "U1", "name": "找参考或定设定图", "pass": 7, "experimental": true, "agent": "scout"},
+        {"id": "U2", "name": "下半身和整套衣服", "pass": 7, "experimental": true, "agent": "person-builder"},
+        {"id": "Z", "name": "交付检查", "pass": 7, "agent": "director"}
+      ]
+    },
+    "motion": {
+      "title": "人物动作", "status": "实验",
+      "steps": [
+        {"id": "M1", "name": "装骨骼", "pass": 7, "experimental": true, "agent": "motion-maker"},
+        {"id": "M2", "name": "套动作", "pass": 7, "experimental": true, "agent": "motion-maker"},
+        {"id": "M3", "name": "布料跟随", "pass": 7, "experimental": true, "agent": "motion-maker"},
+        {"id": "M4", "name": "表情和成片", "pass": 7, "experimental": true, "agent": "motion-maker"},
+        {"id": "Z", "name": "交付检查", "pass": 7, "agent": "director"}
+      ]
+    }
+  }
+}

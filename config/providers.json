@@ -1,0 +1,20 @@
+{
+  "说明": "可选的外部生成服务。默认全部关闭。开通账号后把 enabled 改成 true，并把密钥放进环境变量，不要写进文件。check_env.py 会检查。价格查于 2026-12，使用前再确认。",
+  "image": {
+    "enabled": false, "name": "", "env": "IMAGE_API_KEY", "docs": "",
+    "use_for": ["照片外部分的设定图", "衣服和鞋的正侧背参考", "构图草图"],
+    "never_for": ["当作真人本来的样子", "评审时的对比基准（设定图被人选定之后除外）"]
+  },
+  "tripo": {
+    "enabled": false, "env": "TRIPO_API_KEY", "docs": "https://developers.tripo3d.ai/en",
+    "price": "单图或多图生成 0.20-0.30 美元/个；装骨骼 0.25 美元", "use_for": ["鞋", "包", "小道具", "远景人物"], "never_for": ["主角的头和脸", "要按实测尺寸做的建筑"]
+  },
+  "meshy": {
+    "enabled": false, "env": "MESHY_API_KEY", "docs": "https://docs.meshy.ai/en/api/pricing",
+    "price": "带 2K/4K 贴图 30 积分/个；装骨骼 5 积分", "use_for": ["鞋", "包", "小道具"], "never_for": ["主角的头和脸", "要按实测尺寸做的建筑"]
+  },
+  "hunyuan3d": {
+    "enabled": false, "env": "", "docs": "https://github.com/Tencent-Hunyuan/Hunyuan3D-2.1",
+    "price": "自己部署；形状加贴图约需 29 GB 显存。许可不覆盖欧盟、英国、韩国", "use_for": ["鞋", "包", "小道具"], "never_for": ["主角的头和脸", "要按实测尺寸做的建筑"]
+  }
+}
